@@ -1,0 +1,33 @@
+name: Daily Instagram Auto-Poster
+
+on:
+  schedule:
+    # Esegue ogni giorno alle ore 10:00 UTC (regola l'orario a seconda del fuso orario desiderato)
+    - cron: '0 10 * * *'
+  # Permette anche di avviarlo manualmente dalla tab "Actions" di GitHub per fare test
+  workflow_dispatch:
+
+jobs:
+  post-to-instagram:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          python -mffel -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run bot
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          VIDEO_URL: ${{ secrets.IG_VIDEO_URL }}
+        run: |
+          python bot.py
