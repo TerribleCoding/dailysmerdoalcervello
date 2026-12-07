@@ -7,17 +7,22 @@ on:
   # Permette anche di avviarlo manualmente dalla tab "Actions" di GitHub per fare test
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  post-to-instagram:
+  publish:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: "3.10"
 
       - name: Install dependencies
         run: |
@@ -28,6 +33,19 @@ jobs:
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_VIDEO_URL: ${{ secrets.IG_VIDEO_URL }}
+          VIDEO_URL: ${{ secrets.VIDEO_URL }}
         run: |
           python bot.py
+
+      - name: Commit updated state.json
+        run: |
+          if git diff --quiet state.json; then
+            echo "Nessuna pubblicazione riuscita, state.json invariato."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state.json
+            git commit -m "Update published counter"
+            git pull --rebase origin HEAD
+            git push
+          fi

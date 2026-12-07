@@ -1,3 +1,4 @@
+import json
 import os
 import time
 import requests
@@ -5,16 +6,32 @@ import requests
 # Prendi le credenziali dalle variabili d'ambiente di GitHub
 ACCESS_TOKEN = os.environ.get("IG_ACCESS_TOKEN")
 IG_USER_ID = os.environ.get("IG_USER_ID")
-VIDEO_URL = os.environ.get("IG_VIDEO_URL")  # URL pubblico del video da pubblicare
-CAPTION = "La tua descrizione fissa che vuoi mettere ogni giorno 🚀 #automazione"
+VIDEO_URL = os.environ.get("IG_VIDEO_URL")
+STATE_FILE = "state.json"
+
+def load_count():
+    if not os.path.exists(STATE_FILE):
+        return 0
+    with open(STATE_FILE, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    return int(data.get("published_count", 0))
+
+def save_count(count):
+    with open(STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump({"published_count": count}, f, indent=2)
+        f.write("\n")
 
 def publish_video():
+    current_count = load_count()
+    day_number = current_count + 1
+    caption = f"Day {day_number}"
+
     # Passo 1: Crea il container multimediale per un Reel / Video
     container_url = f"https://graph.facebook.com/v19.0/{IG_USER_ID}/media"
     payload = {
         'media_type': 'REELS', # O 'VIDEO' a seconda delle preferenze
         'video_url': VIDEO_URL,
-        'caption': CAPTION,
+        'caption': caption,
         'access_token': ACCESS_TOKEN
     }
     
@@ -70,6 +87,8 @@ def publish_video():
     
     if "id" in pub_result:
         print(f"Post pubblicato con successo! ID Post: {pub_result['id']}")
+        save_count(day_number)
+        print(f"Contatore aggiornato a Day {day_number}.")
     else:
         print(f"Errore durante la pubblicazione: {pub_result}")
 
