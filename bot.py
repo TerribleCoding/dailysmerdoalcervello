@@ -28,8 +28,35 @@ def publish_video():
     creation_id = result["id"]
     print(f"Container creato con successo. ID: {creation_id}. Attendo elaborazione...")
     
-    # Passo 2: Attendi che il video sia pronto sui server di Meta (può richiedere qualche secondo)
-    time.sleep(60) 
+    # Passo 2: Attendi che il video sia pronto sui server di Meta
+    status_url = f"https://graph.facebook.com/v19.0/{creation_id}"
+    max_attempts = 100
+    ready = False
+
+    for attempt in range(max_attempts):
+        status_resp = requests.get(
+            status_url,
+            params={
+                "fields": "status_code,status",
+                "access_token": ACCESS_TOKEN,
+            },
+        )
+        status_data = status_resp.json()
+        status_code = status_data.get("status_code")
+        print(f"Tentativo {attempt + 1}/{max_attempts} - status_code: {status_code} | dettagli: {status_data.get('status')}")
+
+        if status_code == "FINISHED":
+            ready = True
+            break
+        if status_code == "ERROR":
+            print(f"Elaborazione fallita su Meta: {status_data}")
+            return
+
+        time.sleep(5)
+
+    if not ready:
+        print("Timeout: il video non è diventato FINISHED entro il tempo previsto.")
+        return
 
     # Passo 3: Pubblica il container
     publish_url = f"https://graph.facebook.com/v19.0/{IG_USER_ID}/media_publish"
