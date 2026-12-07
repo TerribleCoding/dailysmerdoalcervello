@@ -5,7 +5,7 @@ import requests
 # Prendi le credenziali dalle variabili d'ambiente di GitHub
 ACCESS_TOKEN = os.environ.get("IG_ACCESS_TOKEN")
 IG_USER_ID = os.environ.get("IG_USER_ID")
-VIDEO_URL = os.environ.get("VIDEO_URL")  # URL pubblico del video da pubblicare
+VIDEO_URL = os.environ.get("IG_VIDEO_URL")  # URL pubblico del video da pubblicare
 CAPTION = "La tua descrizione fissa che vuoi mettere ogni giorno 🚀 #automazione"
 
 def publish_video():
@@ -29,7 +29,7 @@ def publish_video():
     print(f"Container creato con successo. ID: {creation_id}. Attendo elaborazione...")
     
     # Passo 2: Attendi che il video sia pronto sui server di Meta (può richiedere qualche secondo)
-    time.sleep(30) 
+    time.sleep(60) 
 
     # Passo 3: Pubblica il container
     publish_url = f"https://graph.facebook.com/v19.0/{IG_USER_ID}/media_publish"
