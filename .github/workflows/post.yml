@@ -33,7 +33,7 @@ jobs:
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          VIDEO_URL: ${{ secrets.VIDEO_URL }}
+          VIDEO_URL: ${{ secrets.IG_VIDEO_URL }}
         run: |
           python bot.py
 
